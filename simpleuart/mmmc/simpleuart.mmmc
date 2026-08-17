@@ -1,0 +1,29 @@
+create_library_set -name MAX_TIME -timing /tools/PDK_DDK/CORELIB8DLL_3.1.a/liberty_timing/wc_1.20V_125C/CORELIB8DLL.lib
+create_library_set -name MIN_TIME -timing /tools/PDK_DDK/CORELIB8DLL_3.1.a/liberty_timing/bc_1.95V_m40C/CORELIB8DLL.lib
+
+create_constraint_mode \
+    -name CON_SETUP \
+    -sdc_files $env(SDC)
+
+
+create_constraint_mode \
+    -name CON_HOLD \
+    -sdc_files $env(SDC)
+
+create_timing_condition -library_sets MAX_TIME -name FOR_SETUP
+create_timing_condition -library_sets MIN_TIME -name FOR_HOLD
+
+
+create_rc_corner -name rc_max -qrc_tech /tools/PDK_DDK/PDK_v2.4/physical/qrc/MAX/qrcTechFile
+create_rc_corner -name rc_min -qrc_tech /tools/PDK_DDK/PDK_v2.4/physical/qrc/MIN/qrcTechFile
+
+create_delay_corner -name MAX_DELAY -timing_condition FOR_SETUP  -rc_corner rc_max
+create_delay_corner -name MIN_DELAY -timing_condition FOR_HOLD  -rc_corner rc_min
+
+
+create_analysis_view -name FOR_SETUP -constraint_mode CON_SETUP -delay_corner MAX_DELAY
+create_analysis_view -name FOR_HOLD  -constraint_mode CON_HOLD  -delay_corner MIN_DELAY
+
+
+set_analysis_view -setup FOR_SETUP -hold FOR_HOLD
+
